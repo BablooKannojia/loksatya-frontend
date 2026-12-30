@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { OnEdit as onEditContext } from "../../../src/Context/index";
@@ -49,6 +49,8 @@ const Articles = () => {
     const [loading, setLoading] = useState(false);
     const [toast, setToast] = useState({ show: false, message: "", type: "success" });
     const [sliderArticles, setSliderArticles] = useState([]);
+    const [sliderSaving, setSliderSaving] = useState(false);
+    const sliderSavingRef = useRef(false);
     const [publishers, setPublishers] = useState([]);
     const [permissions, setPermisiions] = useState([]);
 
@@ -76,6 +78,27 @@ const Articles = () => {
         getSliderArticles();
     }, []);
 
+    // Backend jaisa hi result UI me turant dikha do (server ka wait kiye bina)
+    const applySliderMove = (list, dragged, position) => {
+        const wasIn = list.find((i) => i._id === dragged._id);
+        const rest = [...list]
+            .sort((a, b) => a.sliderOrder - b.sliderOrder)
+            .filter((i) => i._id !== dragged._id);
+        if (!wasIn && rest.length >= 4) rest.pop(); // naye item ke liye 4th wala slider se bahar
+        const entry = {
+            ...(wasIn || {
+                _id: dragged._id,
+                title: dragged.title,
+                image: dragged.image,
+                slug: dragged.slug,
+                topic: dragged.topic,
+            }),
+            sliderOrder: position,
+        };
+        rest.splice(Math.min(position - 1, rest.length), 0, entry);
+        return rest.map((it, i) => ({ ...it, sliderOrder: i + 1 }));
+    };
+
     const getSliderPosition = (articleId) => {
         const slider = sliderArticles.find(item => item._id === articleId);
         return slider ? slider.sliderOrder : "-";
@@ -88,6 +111,12 @@ const Articles = () => {
         const droppedOn = sortedArticles[result.destination.index];
         const position = getSliderPosition(droppedOn._id);
         if (position === "-") return;
+        if (dragged._id === droppedOn._id || sliderSavingRef.current) return;
+
+        const previous = sliderArticles;
+        sliderSavingRef.current = true;
+        setSliderSaving(true);
+        setSliderArticles(applySliderMove(previous, dragged, position)); // turant dikhao
         try {
             await axios.put(`${API_URL}/article/slider/order`,
                 {
@@ -99,14 +128,19 @@ const Articles = () => {
                         userId: localStorage.getItem("id"),
                     },
                 });
-            getSliderArticles();
-            getAllArticles(
-                pagination.current,
-                pagination.pageSize,
-                filterItemResponse
-            );
+            // Dono refresh saath me (pehle ek ke baad ek hote the) — list silently badalti hai, spinner nahi
+            await Promise.all([
+                getSliderArticles(),
+                getAllArticles(pagination.current, pagination.pageSize, filterItemResponse, true),
+            ]);
+            showToast("Slider order updated");
         } catch (err) {
             console.log(err);
+            setSliderArticles(previous); // fail hua to purana order wapas
+            showToast(err.response?.data?.message || "Slider order update nahi ho paaya", "error");
+        } finally {
+            sliderSavingRef.current = false;
+            setSliderSaving(false);
         }
     };
 
@@ -200,8 +234,8 @@ const Articles = () => {
         fetchSubCategories();
     }, [filterItemResponse.category]);
 
-    const getAllArticles = async (page = 1, limit = 16, filters = {}) => {
-        setLoading(true);
+    const getAllArticles = async (page = 1, limit = 16, filters = {}, silent = false) => {
+        if (!silent) setLoading(true);
         try {
             const filterParams = new URLSearchParams();
             Object.entries(filters).forEach(([key, value]) => {
@@ -477,7 +511,7 @@ const Articles = () => {
                                                     key={article._id}
                                                     draggableId={article._id}
                                                     index={index}
-                                                    isDragDisabled={!canDragSlider}
+                                                    isDragDisabled={!canDragSlider || sliderSaving}
                                                 >
                                                     {(provided, snapshot) => (
                                                         <tr

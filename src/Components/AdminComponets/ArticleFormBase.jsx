@@ -163,10 +163,7 @@ export default function ArticleFormBase({
                                 type="text"
                                 placeholder="Enter headline..."
                                 value={f.title}
-                                onChange={(e) => {
-                                    f.setTitle(e.target.value);
-                                    f.setSlug(f.createSlugText(e.target.value));
-                                }}
+                                onChange={(e) => f.handleTitleChange(e.target.value)}
                                 className="w-full p-3 bg-slate-900/80 border border-slate-700 focus:border-indigo-500 rounded-xl text-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all placeholder:text-slate-600"
                             />
                         </div>
@@ -379,7 +376,7 @@ export default function ArticleFormBase({
                             type="text"
                             placeholder="article-url-slug"
                             value={f.slug}
-                            onChange={(e) => f.setSlug(f.createSlugText(e.target.value))}
+                            onChange={(e) => f.handleSlugChange(e.target.value)}
                             className="w-full p-3 bg-slate-900/80 border border-slate-700 focus:border-indigo-500 rounded-xl text-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all"
                         />
                     </div>

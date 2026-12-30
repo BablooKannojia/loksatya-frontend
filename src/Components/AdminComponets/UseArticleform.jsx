@@ -24,6 +24,8 @@ export function useArticleForm({
 
     const [title, setTitle] = useState("");
     const [slug, setSlug] = useState("");
+    // true = slug ab user ka hai (edit me purana slug / user ne khud likha). Tab headline badalne par slug nahi badlega.
+    const [slugTouched, setSlugTouched] = useState(false);
     const [Topic, setTopic] = useState("");
     const [desc, setdesc] = useState("");
     const [reported, setreported] = useState("");
@@ -95,6 +97,20 @@ export function useArticleForm({
             .replace(/[^\w-]+/g, "")
             .replace(/^-+/, "")
             .replace(/-+$/, "");
+
+    // Headline badalne par slug sirf tab banta hai jab slug abhi tak user ka/saved nahi hai
+    // (naya article, pehli baar). Edit me purana slug kabhi nahi badalta.
+    const handleTitleChange = (value) => {
+        setTitle(value);
+        if (!slugTouched) setSlug(createSlugText(value));
+    };
+
+    // Slug box me user khud likhe to ab headline use overwrite nahi karegi. Box khaali kar de to auto wapas on.
+    const handleSlugChange = (value) => {
+        const clean = createSlugText(value);
+        setSlug(clean);
+        setSlugTouched(clean !== "");
+    };
 
     // ---- Temporary (blob:/data:) images ko permanent URL me badalna ----
     // Paste / drag se kabhi kabhi image blob:https://... URL ke saath editor me aa jaati
@@ -398,6 +414,7 @@ export function useArticleForm({
                 setImg(data.image || null);
                 setSubCategory(data.subCategory || "");
                 setSlug(data.slug || "");
+                setSlugTouched(!!data.slug); // saved slug lock: title badalne se nahi badlega
                 setComment(!!data.comment);
                 setPriority(!!data.priority);
                 setSlider(!!data.slider);
@@ -607,6 +624,7 @@ export function useArticleForm({
         setType("img");
         setSubCategory("");
         setSlug("");
+        setSlugTouched(false);
         setComment(false);
         setPriority(false);
         setSlider(false);
@@ -746,7 +764,7 @@ export function useArticleForm({
     return {
         // state
         title, setTitle,
-        slug, setSlug,
+        slug, setSlug, slugTouched, setSlugTouched, handleTitleChange, handleSlugChange,
         Topic, setTopic,
         desc, setdesc,
         reported, setreported,

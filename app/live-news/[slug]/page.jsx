@@ -5,6 +5,7 @@ import { API_URL } from '../../../src/API';
 export async function generateMetadata() {
   try {
     const res = await fetch(`${API_URL}/live-news`, {
+      signal: AbortSignal.timeout(6000), // FIX: backend slow ho to page hang na ho
       next: {
         revalidate: 60,
       },

@@ -5,6 +5,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
 
   const res = await fetch(`${API_URL}/api/category/${encodeURIComponent(slug)}`, {
+    signal: AbortSignal.timeout(6000), // FIX: backend slow ho to page hang na ho
     cache: "no-store",
   });
 
