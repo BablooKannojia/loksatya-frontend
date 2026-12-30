@@ -7,7 +7,6 @@ export async function generateMetadata({ params }) {
 
   try {
     const res = await fetch(`${API_URL}/story?id=${id}`, {
-      signal: AbortSignal.timeout(6000), // FIX: backend slow ho to page hang na ho
       next: {
         revalidate: 60,
       },

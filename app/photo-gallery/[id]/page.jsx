@@ -4,7 +4,6 @@ import PhotoGalleryDetailsPage from "./PhotoGalleryDetailsPage";
 export async function generateMetadata() {
   try {
     const res = await fetch(`${API_URL}/photo`, {
-      signal: AbortSignal.timeout(6000), // FIX: backend slow ho to page hang na ho
       next: {
         revalidate: 60,
       },

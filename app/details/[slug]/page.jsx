@@ -18,7 +18,6 @@ const getArticleDetails = cache(async function getArticleDetails(slug) {
     const res = await fetch(
       `${API_URL}/article?slug=${encodeURIComponent(slug)}&url=${encodeURIComponent(pageUrl)}`,
       {
-        signal: AbortSignal.timeout(6000), // FIX: backend slow ho to page hang na ho
         next: { revalidate: 60 },
       }
     );
@@ -183,14 +182,8 @@ async function ArticleContent({ slug }) {
         dangerouslySetInnerHTML={{ __html: processedHtml }}
       />
 
-      {/* 📢 Article ke baad ad */}
-      {/* <AdSlot placement="article" index={0} className="mt-8 mb-2" /> */}
-
       {/* 📍 2. आर्टिकल के अंत में संबंधित ख़बरें (Related News) यहाँ जोड़ा गया है */}
       <RelatedNewsSection currentNewId={articleId} topic={article?.topic} />
-
-      {/* 📢 Comments se pehle doosra ad */}
-      {/* <AdSlot placement="article" index={1} className="my-4" /> */}
 
       {/* 💬 3. आर्टिकल के सबसे नीचे टिप्पणियाँ (Comments) */}
       <Comments postId={articleId} />
@@ -204,9 +197,6 @@ export default async function DetailsPage({ params }) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 md:py-10">
-      {/* 📢 Top banner ad */}
-      {/* <AdSlot placement="top" className="mb-6" /> */}
-
       {/* 2 Column Layout Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         

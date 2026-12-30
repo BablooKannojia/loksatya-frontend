@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { API_URL } from "../API";
-import { fetchJson } from "../fetchJson";
 
 const CommonContext = createContext({
   categories: [],
@@ -30,9 +29,10 @@ const fetchCommonData = useCallback(async () => {
       error: null,
     }));
 
-    const json = await fetchJson(`${API_URL}/common`);
+    const res = await fetch(`${API_URL}/common`);
+    const json = await res.json();
 
-    const rawCategories = Array.isArray(json?.categories) ? json.categories : [];
+    const rawCategories = json.categories;
 
     rawCategories.sort((a, b) => a.sequence - b.sequence);
 
@@ -43,7 +43,7 @@ const fetchCommonData = useCallback(async () => {
       const imgData = [];
       const vidData = [];
 
-      for (const article of category.data || []) {
+      for (const article of category.data) {
         if (article.priority) {
           priorityArticles.push(article);
         }

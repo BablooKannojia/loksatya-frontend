@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { API_URL } from "../API";
-import { fetchJson } from "../fetchJson";
 
 const StoryContext = createContext({
   storyData: [], // 👈 इसे ऑब्जेक्ट की जगह डिफ़ॉल्ट खाली ऐरे रखें
@@ -21,7 +20,8 @@ export function StoryProvider({ children }) {
   const fetchStoryData = useCallback(async () => {
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }));
-      const json = await fetchJson(`${API_URL}/story?limit=12`);
+      const res = await fetch(`${API_URL}/story?limit=12`);
+      const json = await res.json();
       
       if (json) {
         setState({

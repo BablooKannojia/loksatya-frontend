@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { API_URL } from "../API";
-import { fetchJson } from "../fetchJson";
 
 const HomeContext = createContext({
   homeData: null,
@@ -21,7 +20,8 @@ export function HomeProvider({ children }) {
   const fetchHomeData = useCallback(async () => {
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }));
-      const json = await fetchJson(`${API_URL}/homepage`);
+      const res = await fetch(`${API_URL}/homepage`);
+      const json = await res.json();
 
       if (json) {
         // क्योंकि आपकी API में सीधा ऑब्जेक्ट या json आ रहा है
